@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Footer from '../components/Footer';
 import NpsSelector from '../components/NpsSelector';
+import FoundViaSelector, { foundViaValue, insertFeedback } from '../components/FoundViaSelector';
 
 const CATEGORIES = ['Glamping', 'Open Trip', 'Private Trip', 'Pelayanan & Tim', 'Lainnya'];
 
@@ -37,7 +38,7 @@ const RATING_LABELS = { 1: 'Sangat kecewa', 2: 'Kurang puas', 3: 'Cukup oke', 4:
 
 export default function FeedbackScreen() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', rating: 0, category: '', message: '', nps: null });
+  const [form, setForm] = useState({ name: '', email: '', rating: 0, category: '', message: '', nps: null, foundVia: '', foundViaOther: '' });
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
@@ -49,13 +50,14 @@ export default function FeedbackScreen() {
   const handleSubmit = async () => {
     setSubmitting(true);
     setError('');
-    const { error: err } = await supabase.from('feedback').insert({
+    const { error: err } = await insertFeedback(supabase, {
       name: form.name.trim() || null,
       email: form.email.trim() || null,
       rating: form.rating,
       category: form.category || null,
       message: form.message.trim(),
       nps_score: form.nps ?? null,
+      found_via: foundViaValue(form.foundVia, form.foundViaOther),
     });
     setSubmitting(false);
     if (err) { setError('Gagal mengirim feedback. Coba lagi ya.'); return; }
@@ -72,7 +74,7 @@ export default function FeedbackScreen() {
         </div>
         <div style={{ padding: '0 20px 32px', display: 'flex', gap: 10, flexDirection: 'column' }}>
           <button className="btn btn-pri btn-block" onClick={() => navigate('/')}>Balik ke beranda →</button>
-          <button className="btn btn-sec btn-block" onClick={() => { setDone(false); setForm({ name: '', email: '', rating: 0, category: '', message: '', nps: null }); }}>
+          <button className="btn btn-sec btn-block" onClick={() => { setDone(false); setForm({ name: '', email: '', rating: 0, category: '', message: '', nps: null, foundVia: '', foundViaOther: '' }); }}>
             Kirim feedback lagi
           </button>
         </div>
@@ -142,6 +144,17 @@ export default function FeedbackScreen() {
             onChange={e => set('message', e.target.value)}
             rows={5}
             placeholder="Ceritain pengalamanmu — momen favorit, yang bisa lebih baik, atau apapun yang mau kamu share…"
+          />
+        </div>
+
+        {/* Where they found EJG */}
+        <div className="field">
+          <label>Kamu tau EJG dari mana? <span className="hint" style={{ marginLeft: 4 }}>(opsional)</span></label>
+          <FoundViaSelector
+            value={form.foundVia}
+            other={form.foundViaOther}
+            onChange={v => set('foundVia', v)}
+            onOtherChange={v => set('foundViaOther', v)}
           />
         </div>
 

@@ -104,3 +104,6 @@ ALTER TABLE open_trips ADD COLUMN IF NOT EXISTS meeting_points JSONB DEFAULT '[]
 
 -- ── Social media consent on photo-album feedback ─────────────
 ALTER TABLE feedback ADD COLUMN IF NOT EXISTS social_consent BOOLEAN;  -- NULL = not asked (older entries)
+
+-- ── Where guests found EJG (feedback forms) ─────────────────
+ALTER TABLE feedback ADD COLUMN IF NOT EXISTS found_via TEXT;  -- e.g. 'TikTok', 'Instagram', 'Lainnya: YouTube'; NULL = not answered

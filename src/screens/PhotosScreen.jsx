@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Footer from '../components/Footer';
 import NpsSelector from '../components/NpsSelector';
+import FoundViaSelector, { foundViaValue, insertFeedback } from '../components/FoundViaSelector';
 
 const RATING_LABELS = { 1: 'Sangat kecewa', 2: 'Kurang puas', 3: 'Cukup oke', 4: 'Puas banget', 5: 'Luar biasa!' };
 
@@ -38,7 +39,7 @@ export default function PhotosScreen() {
   const [albumLoading, setAlbumLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  const [form, setForm]         = useState({ name: '', instagram: '', rating: 0, message: '', nps: null, socialConsent: false });
+  const [form, setForm]         = useState({ name: '', instagram: '', rating: 0, message: '', nps: null, socialConsent: false, foundVia: '', foundViaOther: '' });
   const [submitting, setSub]    = useState(false);
   const [done, setDone]         = useState(false);
   const [error, setError]       = useState('');
@@ -63,13 +64,14 @@ export default function PhotosScreen() {
     const messageBody = instagram
       ? `${form.message.trim()}\n\n— Instagram: @${instagram}`
       : form.message.trim();
-    const { error: err } = await supabase.from('feedback').insert({
+    const { error: err } = await insertFeedback(supabase, {
       name: form.name.trim() || null,
       rating: form.rating,
       message: messageBody,
       category: `Foto: ${album?.title || slug}`,
       nps_score: form.nps ?? null,
       social_consent: form.socialConsent,
+      found_via: foundViaValue(form.foundVia, form.foundViaOther),
     });
     setSub(false);
     if (err) { setError('Gagal mengirim. Coba lagi ya.'); return; }
@@ -202,6 +204,16 @@ export default function PhotosScreen() {
             onChange={e => set('message', e.target.value)}
             rows={4}
             placeholder="Momen favorit, yang bisa lebih baik, atau apapun yang mau kamu share…"
+          />
+        </div>
+
+        <div className="field">
+          <label>Kamu tau EJG dari mana? <span className="hint" style={{ marginLeft: 4 }}>(opsional)</span></label>
+          <FoundViaSelector
+            value={form.foundVia}
+            other={form.foundViaOther}
+            onChange={v => set('foundVia', v)}
+            onOtherChange={v => set('foundViaOther', v)}
           />
         </div>
 

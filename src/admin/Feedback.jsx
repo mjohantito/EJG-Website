@@ -30,6 +30,16 @@ export default function AdminFeedback() {
     r, count: feedbacks.filter(f => f.rating === r).length,
   }));
 
+  /* Where guests found EJG — "Lainnya: xyz" is grouped under Lainnya */
+  const withSource = feedbacks.filter(f => f.foundVia);
+  const sourceCounts = Object.entries(
+    withSource.reduce((acc, f) => {
+      const key = f.foundVia.startsWith('Lainnya') ? 'Lainnya' : f.foundVia;
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {})
+  ).sort((a, b) => b[1] - a[1]);
+
   return (
     <div style={{ padding: '32px 36px', maxWidth: 1100 }}>
       <div style={{ marginBottom: 24 }}>
@@ -62,6 +72,20 @@ export default function AdminFeedback() {
               </div>
             ))}
           </div>
+          <div style={{ ...S.card, flex: 1, minWidth: 200, padding: '16px 20px' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 10 }}>Tau EJG dari mana</div>
+            {sourceCounts.length === 0 ? (
+              <div style={{ fontSize: 12, color: '#9ca3af' }}>Belum ada jawaban.</div>
+            ) : sourceCounts.map(([src, count]) => (
+              <div key={src} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <span style={{ fontSize: 12, color: '#374151', width: 130, flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{src}</span>
+                <div style={{ flex: 1, height: 6, background: '#f3f4f6', borderRadius: 999, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', borderRadius: 999, background: '#252525', width: `${(count / withSource.length) * 100}%`, transition: 'width 400ms ease' }} />
+                </div>
+                <span style={{ fontSize: 12, color: '#9ca3af', width: 20, textAlign: 'right' }}>{count}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -79,6 +103,7 @@ export default function AdminFeedback() {
                 <th style={S.th}>Feedback</th>
                 <th style={S.th}>Nama</th>
                 <th style={S.th}>Kontak</th>
+                <th style={S.th}>Tau dari</th>
                 <th style={S.th}>Izin Sosmed</th>
               </tr>
             </thead>
@@ -108,6 +133,7 @@ export default function AdminFeedback() {
                     </td>
                     <td style={{ ...S.td, fontSize: 13 }}>{f.name || <span style={{ color: '#d1d5db' }}>–</span>}</td>
                     <td style={{ ...S.td, fontSize: 12, color: '#6b7280', wordBreak: 'break-all' }}>{f.email || <span style={{ color: '#d1d5db' }}>–</span>}</td>
+                    <td style={{ ...S.td, fontSize: 12, color: '#374151' }}>{f.foundVia || <span style={{ color: '#d1d5db' }}>–</span>}</td>
                     <td style={{ ...S.td, whiteSpace: 'nowrap' }}>
                       {f.socialConsent === true
                         ? <span style={{ ...S.badge, background: '#f0fdf4', color: '#16a34a' }}>✓ Boleh</span>
