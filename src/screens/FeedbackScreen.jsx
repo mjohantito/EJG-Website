@@ -151,9 +151,9 @@ export default function FeedbackScreen() {
           <input value={form.name} onChange={e => set('name', e.target.value)} placeholder="Nama kamu" />
         </div>
 
-        {/* Email / WA */}
+        {/* Email / Instagram */}
         <div className="field">
-          <label>Email atau WA <span className="hint" style={{ marginLeft: 4 }}>(opsional)</span></label>
+          <label>Email atau Instagram <span className="hint" style={{ marginLeft: 4 }}>(opsional)</span></label>
           <input value={form.email} onChange={e => set('email', e.target.value)} placeholder="Biar kita bisa follow-up kalau perlu" />
         </div>
 
